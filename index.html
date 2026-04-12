@@ -14,112 +14,161 @@
     body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; font-family: 'Montserrat', sans-serif; background: #050505; color: white; touch-action: manipulation; }
     #wrapper { position: relative; width: 100%; height: 100%; background: linear-gradient(135deg, #ff75a0 0%, #ff2e63 100%); transition: opacity 1s; }
 
-    /* --- CONFETTI --- */
-    .confetti-container { position: absolute; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 999; }
-    .confetti { position: absolute; width: 8px; height: 8px; background: #ffd700; opacity: 0.7; border-radius: 50%; }
-    @keyframes gentleFall { 
-        0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; } 
-        100% { transform: translateY(110vh) rotate(360deg); opacity: 0.2; } 
+    /* ============================================================ */
+    /* UPGRADE: Floating Background Emojis (Lucu & Ceria)           */
+    /* ============================================================ */
+    #floatingEmojis {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 2; overflow: hidden;
+    }
+    .float-emoji {
+      position: absolute;
+      font-size: 1.8rem;
+      opacity: 0;
+      animation: floatUp var(--dur) ease-in infinite;
+      animation-delay: var(--delay);
+      left: var(--left);
+      bottom: -60px;
+      filter: drop-shadow(0 2px 4px rgba(255,46,99,0.3));
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0%   { opacity: 0;   transform: translateY(0)   rotate(0deg)   scale(0.7); }
+      10%  { opacity: 0.7; }
+      80%  { opacity: 0.5; }
+      100% { opacity: 0;   transform: translateY(-110vh) rotate(360deg) scale(1.1); }
     }
 
-    /* --- ENVELOPE (COVER) --- */
-    #overlay { position: fixed; inset: 0; background: #000; z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 1s ease-out; }
+    /* ============================================================ */
+    /* UPGRADE: Sparkle cursor trail                                 */
+    /* ============================================================ */
+    .sparkle {
+      position: fixed; pointer-events: none; z-index: 9998;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle, #fff 0%, #ffb3d1 60%, transparent 100%);
+      animation: sparklePop 0.7s ease-out forwards;
+    }
+    @keyframes sparklePop {
+      0%   { transform: scale(0) rotate(0deg); opacity: 1; }
+      50%  { transform: scale(1.5) rotate(180deg); opacity: 0.8; }
+      100% { transform: scale(0) rotate(360deg); opacity: 0; }
+    }
+
+    /* ============================================================ */
+    /* UPGRADE: Confetti lebih berwarna & beragam bentuk             */
+    /* ============================================================ */
+    .confetti-container { position: absolute; top: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; z-index: 999; }
+    .confetti { position: absolute; opacity: 0.8; }
+    .confetti.circle  { border-radius: 50%; }
+    .confetti.star    { clip-path: polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+    .confetti.heart   { clip-path: path('M12 21.593c-5.63-5.539-11-10.297-11-14.402 0-3.791 3.068-5.191 5.281-5.191 1.312 0 4.151.501 5.719 4.457 1.59-3.968 4.464-4.447 5.726-4.447 2.54 0 5.274 1.621 5.274 5.181 0 4.069-5.136 8.625-11 14.402z'); width: 14px; height: 14px; }
+    @keyframes gentleFall {
+      0%   { transform: translateY(-10vh) rotate(0deg)   scale(0.8); opacity: 0; }
+      10%  { opacity: 0.9; }
+      100% { transform: translateY(110vh) rotate(720deg) scale(1.1); opacity: 0.1; }
+    }
+
+    /* ============================================================ */
+    /* UPGRADE: Envelope overlay lebih ceria                         */
+    /* ============================================================ */
+    #overlay { position: fixed; inset: 0; background: linear-gradient(135deg, #1a0010 0%, #000 60%, #1a0010 100%); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 1s ease-out; }
     #overlay.fade-out { opacity: 0; pointer-events: none; }
+
+    /* Bubble dekor di overlay */
+    .overlay-bubble {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,46,99,0.08);
+      animation: bubblePulse 4s ease-in-out infinite;
+    }
+    @keyframes bubblePulse {
+      0%,100% { transform: scale(1);   opacity: 0.4; }
+      50%      { transform: scale(1.2); opacity: 0.7; }
+    }
+
     .envelope-wrapper { position: relative; cursor: pointer; transition: transform 0.3s; transform: scale(0.8); }
-    .envelope-wrapper:hover { transform: scale(0.85); }
+    .envelope-wrapper:hover { transform: scale(0.85) rotate(-1deg); }
+
+    /* UPGRADE: label "spesial buat kamu" di atas envelope */
+    .overlay-label {
+      font-family: 'Handlee', cursive;
+      font-size: 1.1rem; color: rgba(255,182,207,0.9);
+      margin-bottom: 18px; letter-spacing: 1px;
+      animation: blink 2s infinite;
+    }
+
     .envelope { position: relative; width: 300px; height: 200px; background: #ff2e63; border-radius: 0 0 10px 10px; box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
     .envelope::before { content: ''; position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 150px solid #ff5c8d; border-top: 100px solid transparent; border-bottom: 100px solid transparent; z-index: 3; }
-    .envelope::after { content: ''; position: absolute; top: 0; right: 0; width: 0; height: 0; border-right: 150px solid #ff5c8d; border-top: 100px solid transparent; border-bottom: 100px solid transparent; z-index: 3; }
+    .envelope::after  { content: ''; position: absolute; top: 0; right: 0; width: 0; height: 0; border-right: 150px solid #ff5c8d; border-top: 100px solid transparent; border-bottom: 100px solid transparent; z-index: 3; }
     .pocket { position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-bottom: 110px solid #ff477e; border-left: 150px solid transparent; border-right: 150px solid transparent; z-index: 4; border-radius: 0 0 10px 10px; }
-    .flap { position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 110px solid #ff85a2; border-left: 150px solid transparent; border-right: 150px solid transparent; z-index: 5; transform-origin: top; transition: transform 0.6s ease-in-out, z-index 0.2s; }
+    .flap   { position: absolute; top: 0; left: 0; width: 0; height: 0; border-top: 110px solid #ff85a2; border-left: 150px solid transparent; border-right: 150px solid transparent; z-index: 5; transform-origin: top; transition: transform 0.6s ease-in-out, z-index 0.2s; }
     .letter { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 260px; height: 180px; background: #fff; border-radius: 5px; z-index: 2; transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.27, 1.55); display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; box-sizing: border-box; box-shadow: 0 -5px 10px rgba(0,0,0,0.1); }
     .letter h2 { font-family: 'Handlee', cursive; color: #ff2e63; margin: 0; font-size: 1.5rem; }
-    .letter p { font-family: 'Montserrat', sans-serif; font-size: 0.8rem; color: #555; margin-top: 10px; }
-    .tap-hint { color: white; margin-top: 40px; font-weight: bold; opacity: 0.7; animation: blink 1.5s infinite; }
+    .letter p  { font-family: 'Montserrat', sans-serif; font-size: 0.8rem; color: #555; margin-top: 10px; }
+
+    /* UPGRADE: Tap hint lebih lucu */
+    .tap-hint {
+      color: white; margin-top: 30px; font-weight: bold; opacity: 0.85;
+      animation: blink 1.5s infinite;
+      font-size: 0.95rem; letter-spacing: 0.5px;
+    }
+    .tap-hint::before { content: '💌 '; }
+    .tap-hint::after  { content: ' 💌'; }
+
     .shake-env { animation: shakeEnv 0.5s cubic-bezier(.36,.07,.19,.97) both; }
-    .envelope.open .flap { transform: rotateX(180deg); z-index: 1; }
+    .envelope.open .flap   { transform: rotateX(180deg); z-index: 1; }
     .envelope.open .letter { transform: translateX(-50%) translateY(-120px); z-index: 6; }
 
     /* --- SLIDE TRANSITIONS --- */
-    .slide { 
-        position: absolute; inset: 0; 
-        display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; 
-        padding: 20px; z-index: 5;
-        opacity: 0; visibility: hidden;
-        transform: scale(1.1); 
-        transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
-    }
+    .slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 20px; z-index: 5; opacity: 0; visibility: hidden; transform: scale(1.1); transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out; }
     .slide.active { opacity: 1; visibility: visible; transform: scale(1); z-index: 10; }
-    
-    .slide.drop-in-active {
-        opacity: 1; visibility: visible; z-index: 10;
-        animation: slideDropIn 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-    }
-    @keyframes slideDropIn { 
-        from { transform: translateY(-100%); opacity: 0; } 
-        to { transform: translateY(0); opacity: 1; } 
-    }
-
+    .slide.drop-in-active { opacity: 1; visibility: visible; z-index: 10; animation: slideDropIn 1.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+    @keyframes slideDropIn { from { transform: translateY(-100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     .content { position: relative; z-index: 10; width: 100%; display: flex; flex-direction: column; align-items: center; }
 
     /* --- ASSETS VISUAL --- */
     .bday-hat { position: absolute; top: -35px; left: -35px; font-size: 3.5rem; z-index: 2; animation: hatBob 2s ease-in-out infinite; }
-    h1.title-anim { position: relative; display: inline-block; font-size: clamp(3rem, 10vw, 6rem); margin: 0; text-transform: uppercase; line-height: 0.9; letter-spacing: -2px; font-weight: 900; background: linear-gradient(to right, #ffffff, #ffe066, #ffcc00, #ffffff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 3s linear infinite; }
-    .label { background: white; color: #ff2e63; padding: 10px 25px; margin: 30px 0; display: inline-block; font-weight: 900; font-size: 1.2rem; box-shadow: 5px 5px 0px rgba(0,0,0,0.2); animation: smoothFloat 4s ease-in-out infinite; will-change: transform; }
+    h1.title-anim { position: relative; display: inline-block; font-size: clamp(3rem, 10vw, 6rem); margin: 0; text-transform: uppercase; line-height: 0.9; letter-spacing: -2px; font-weight: 900; background: linear-gradient(to right, #ffffff, #ffe066, #ffcc00, #ffc0cb, #ff69b4, #ffffff); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; animation: shine 3s linear infinite; }
+
+    /* UPGRADE: label dengan bounce */
+    .label { background: white; color: #ff2e63; padding: 10px 25px; margin: 30px 0; display: inline-block; font-weight: 900; font-size: 1.2rem; box-shadow: 5px 5px 0px rgba(0,0,0,0.2); animation: smoothFloat 4s ease-in-out infinite; border-radius: 30px; position: relative; }
+    .label::before, .label::after { content: '🌸'; position: absolute; top: 50%; transform: translateY(-50%); font-size: 1rem; }
+    .label::before { left: -28px; }
+    .label::after  { right: -28px; }
     .label-anim { animation: slideInRight 1.2s ease-out forwards, smoothFloat 4s ease-in-out infinite 1.2s; opacity: 0; }
     .p-anim { font-size: 1.2rem; font-weight: 700; margin: 0; color: rgba(255,255,255,0.95); animation: fadeInUp 1s ease-out forwards, smoothFloat 5s ease-in-out infinite 1s; opacity: 0; }
     .intro-text { font-size: 1.5rem; text-transform: uppercase; font-weight: 800; margin-bottom: 20px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); animation: smoothFloat 4.5s ease-in-out infinite; }
     .highlight-word { font-size: 2.5rem; color: #ffe066; display: block; text-shadow: 4px 4px 0px #c2185b; margin: 10px 0; }
-    .slot-machine { background: #222; border: 8px solid #fff; border-radius: 15px; padding: 15px 40px; margin: 0 auto; box-shadow: 0 0 0 4px #ff2e63; position: relative; z-index: 10; }
+    .slot-machine { background: #222; border: 8px solid #fff; border-radius: 15px; padding: 15px 40px; margin: 0 auto; box-shadow: 0 0 0 4px #ff2e63, 0 0 30px rgba(255,46,99,0.4); position: relative; z-index: 10; }
     #counterNumber { font-family: 'Courier Prime', monospace; font-size: clamp(5rem, 15vw, 7rem); color: #00ff00; text-shadow: 0 0 10px rgba(0, 255, 0, 0.7); margin: 0; line-height: 1; }
     .reel-spin { animation: verticalShake 0.1s infinite; filter: blur(2px); color: rgba(255, 255, 255, 0.8); }
     .hidden-msg { opacity: 0; transform: translateY(30px); transition: all 0.8s ease; }
     .show-msg { opacity: 1; transform: translateY(0); }
     .result-text { font-size: 1.2rem; background: rgba(255,255,255,0.2); padding: 10px 20px; border-radius: 10px; margin-top: 15px; border: 2px solid white; animation: smoothFloat 4s ease-in-out infinite; }
     .big-days { font-size: 2rem; font-weight: 900; color: #fff; text-shadow: 2px 2px 0px #ff2e63; }
-    
-    /* --- SLIDE 3 - BEST MOMENTS BERDAMPINGAN (MOMENT 3 DIBESARKAN) --- */
+
+    /* --- SLIDE 3 --- */
     .slide3-title { font-size: clamp(1.8rem, 6vw, 3.5rem); font-weight: 900; text-transform: uppercase; margin-bottom: 25px; color: #fff; text-shadow: 3px 3px 0px #ff2e63; opacity: 0; text-align: center; }
     .slide3-title.show { animation: popInStagger 0.8s forwards; }
-    
-    .photo-row { 
-        display: flex; 
-        flex-direction: row;
-        justify-content: center; 
-        align-items: center; /* Diubah menjadi center agar seimbang saat ada yang lebih besar */
-        gap: 10px; 
-        width: 100%; 
-        max-width: 900px; 
-        margin-bottom: 15px; 
-    }
-    
-    .photo-card { 
-        background: #fff; 
-        padding: 4px; 
-        border-radius: 8px; 
-        box-shadow: 0 5px 15px rgba(0,0,0,0.3); 
-        opacity: 0; 
-        transform: translateY(-500px) rotate(0deg); 
-    }
-
-    /* Pengaturan Ukuran Spesifik: Moment 3 Paling Besar */
+    .photo-row { display: flex; flex-direction: row; justify-content: center; align-items: center; gap: 10px; width: 100%; max-width: 900px; margin-bottom: 15px; }
+    .photo-card { background: #fff; padding: 4px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); opacity: 0; transform: translateY(-500px) rotate(0deg); }
     #pc1 { width: 26%; --target-rot: -3deg; z-index: 1; }
-    #pc2 { width: 26%; --target-rot: 0deg; z-index: 2; }
-    #pc3 { width: 44%; --target-rot: 3deg; z-index: 5; box-shadow: 0 10px 25px rgba(0,0,0,0.5); /* Lebih besar & bayangan tebal */ }
-    
-    .photo-card img { 
-        width: 100%; 
-        height: auto; 
-        max-height: 55vh; 
-        object-fit: contain; 
-        border-radius: 4px; 
-        display: block; 
-    }
-
+    #pc2 { width: 26%; --target-rot: 0deg;  z-index: 2; }
+    #pc3 { width: 44%; --target-rot: 3deg;  z-index: 5; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
+    .photo-card img { width: 100%; height: auto; max-height: 55vh; object-fit: contain; border-radius: 4px; display: block; }
     .photo-card.drop { animation: dropIn 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
     .photo-card.sway { opacity: 1 !important; transform: translateY(0) rotate(var(--target-rot)) !important; animation: smoothFloat 4s ease-in-out infinite alternate; }
 
-    /* SLIDE 4 */
+    /* UPGRADE: Sticker dekor di slide 3 */
+    .slide3-sticker {
+      position: absolute; font-size: 2rem; pointer-events: none;
+      animation: stickerWiggle 3s ease-in-out infinite;
+    }
+    @keyframes stickerWiggle {
+      0%,100% { transform: rotate(-8deg) scale(1);   }
+      50%      { transform: rotate(8deg)  scale(1.15); }
+    }
+
+    /* --- SLIDE 4 --- */
     #slide4 { background: radial-gradient(circle at 50% 50%, #4a192c 0%, #121212 80%); overflow: hidden; }
     .aurora { position: absolute; top: -50%; left: -50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(255,46,99,0.3) 0%, transparent 60%); animation: rotateBg 10s linear infinite; z-index: 0; }
     .spotify-container { z-index: 10; width: 90%; max-width: 600px; text-align: left; display: flex; flex-direction: column; justify-content: center; height: 75%; }
@@ -128,21 +177,21 @@
     .player-ui { position: absolute; bottom: 40px; width: 85%; max-width: 600px; display: flex; flex-direction: column; gap: 10px; z-index: 20; }
     .progress-bar { width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 2px; overflow: hidden; }
     .progress-fill { width: 0%; height: 100%; background: #fff; }
-    .progress-fill.start { animation: progressRun 37s linear forwards; } 
+    .progress-fill.start { animation: progressRun 37s linear forwards; }
     .song-info { display: flex; align-items: center; gap: 15px; font-size: 0.9rem; font-weight: 600; }
     .album-art { width: 50px; height: 50px; background: #ff2e63; border-radius: 5px; }
 
-    /* SLIDE 5: RPG */
+    /* --- SLIDE 5 RPG --- */
     #slide5 { background: url('background.jpg') no-repeat center bottom; background-size: cover; overflow: hidden; }
     .game-scene { position: relative; width: 100%; height: 100%; pointer-events: none; }
     .sprite { position: absolute; z-index: 10; filter: drop-shadow(2px 2px 0 rgba(0,0,0,0.5)); }
-    .knight-img { left: -30%; bottom: 8%; width: 150px; transition: left 2.5s linear; }
-    .knight-img.walk { animation: bounceWalk 0.3s infinite alternate; }
+    .knight-img  { left: -30%; bottom: 8%; width: 150px; transition: left 2.5s linear; }
+    .knight-img.walk   { animation: bounceWalk 0.3s infinite alternate; }
     .knight-img.attack { animation: attackAnim 0.3s steps(2) infinite; }
-    .dragon-img { right: 25%; bottom: 15%; width: 180px; animation: dragonFloat 2s ease-in-out infinite; }
-    .dragon-img.dead { animation: none !important; transform: scale(0) rotate(360deg); opacity: 0; transition: all 1s ease-in; }
-    .tower-img { right: 2%; bottom: 5%; width: 160px; z-index: 5; }
-    .princess-img { right: 6%; bottom: 22%; width: 60px; z-index: 8; animation: bounceWalk 1s infinite; transition: all 2.5s ease-in-out; }
+    .dragon-img  { right: 25%; bottom: 15%; width: 180px; animation: dragonFloat 2s ease-in-out infinite; }
+    .dragon-img.dead   { animation: none !important; transform: scale(0) rotate(360deg); opacity: 0; transition: all 1s ease-in; }
+    .tower-img    { right: 2%; bottom: 5%;  width: 160px; z-index: 5; }
+    .princess-img { right: 6%; bottom: 22%; width: 60px;  z-index: 8; animation: bounceWalk 1s infinite; transition: all 2.5s ease-in-out; }
     .chat-bubble { position: absolute; padding: 10px 15px; border-radius: 10px; font-weight: bold; font-size: 0.8rem; opacity: 0; transition: opacity 0.5s; font-family: 'Courier Prime', monospace; box-shadow: 5px 5px 0 rgba(0,0,0,0.3); z-index: 20; white-space: nowrap; }
     .chat-bubble::after { content: ''; position: absolute; width: 0; height: 0; border-style: solid; }
     .chat-knight { background: white; color: black; border: 3px solid #000; left: 28%; bottom: 40%; }
@@ -163,34 +212,41 @@
     .rpg-sub { font-size: 0.8rem; color: #ccc; }
     .rpg-line.reveal { opacity: 1; animation: fadeInUp 0.5s forwards; }
 
-    /* --- SLIDE 6: GALAXY & ROCKET --- */
+    /* --- SLIDE 6: GALAXY --- */
     #slide6 { background: #000; overflow: hidden; cursor: none; perspective: 1000px; }
     .galaxy-depth { position: absolute; top: -20%; left: -20%; width: 140%; height: 140%; background: transparent; transition: transform 0.05s linear; }
     .stars-1 { background: url('https://assets.codepen.io/184729/stars-small-1.png') repeat; z-index: 1; opacity: 0.8; }
     .stars-2 { background: url('https://assets.codepen.io/184729/stars-small-2.png') repeat; z-index: 2; opacity: 0.6; }
     .stars-3 { background: radial-gradient(ellipse at center, rgba(27,39,53,1) 0%, rgba(0,0,0,1) 100%); z-index: 0; }
     #galaxyCanvas { display: block; position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 10; }
-    
-    .rocket {
-        position: absolute; width: 65px; height: auto;
-        bottom: -100px; left: 50%; transform: translate3d(-50%, 0, 0);
-        z-index: 100; opacity: 1; 
-        will-change: transform, opacity;
-        filter: drop-shadow(0 10px 10px rgba(255, 100, 0, 0.5));
-    }
-    .rocket.transition-effect {
-        animation: rocketFly 3.5s ease-in forwards;
-    }
-    
-    @keyframes rocketFly {
-        0% { transform: translate3d(-50%, 0, 0) scale(1); bottom: -50px; }
-        100% { transform: translate3d(-50%, -100vh, 0) scale(5); bottom: 50%; opacity: 0; }
-    }
-
+    .rocket { position: absolute; width: 65px; height: auto; bottom: -100px; left: 50%; transform: translate3d(-50%, 0, 0); z-index: 100; opacity: 1; will-change: transform, opacity; filter: drop-shadow(0 10px 10px rgba(255, 100, 0, 0.5)); }
+    .rocket.transition-effect { animation: rocketFly 3.5s ease-in forwards; }
+    @keyframes rocketFly { 0% { transform: translate3d(-50%, 0, 0) scale(1); bottom: -50px; } 100% { transform: translate3d(-50%, -100vh, 0) scale(5); bottom: 50%; opacity: 0; } }
     .galaxy-ui { position: absolute; bottom: 50px; width: 100%; text-align: center; z-index: 20; pointer-events: none; }
     .galaxy-hint { color: rgba(255,255,255,0.7); font-family: 'Courier Prime', monospace; font-size: 0.9rem; margin-bottom: 10px; text-shadow: 0 0 5px black; }
     .progress-track { width: 200px; height: 4px; background: rgba(255,255,255,0.2); margin: 0 auto; border-radius: 2px; overflow: hidden; }
-    .progress-bar-galaxy { width: 0%; height: 100%; background: #00d2ff; box-shadow: 0 0 10px #00d2ff; transition: width 0.1s; }
+    .progress-bar-galaxy { width: 0%; height: 100%; background: #ff69b4; box-shadow: 0 0 10px #ff69b4; transition: width 0.1s; }
+
+    /* ============================================================ */
+    /* UPGRADE: Secret Message Galaxy                                */
+    /* (pesan rahasia lucu yg muncul di galaxy phase)               */
+    /* ============================================================ */
+    #secretMsgPop {
+      position: absolute; top: 20%; left: 50%; transform: translateX(-50%) scale(0);
+      background: linear-gradient(135deg, #ff2e63, #ff69b4);
+      color: white; font-family: 'Handlee', cursive;
+      font-size: 1.2rem; padding: 18px 28px; border-radius: 20px;
+      z-index: 200; text-align: center; max-width: 85%;
+      box-shadow: 0 8px 30px rgba(255,46,99,0.6), 0 0 0 4px rgba(255,255,255,0.3);
+      transition: transform 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s;
+      opacity: 0; pointer-events: none;
+      border: 3px solid rgba(255,255,255,0.6);
+    }
+    #secretMsgPop.pop-show {
+      transform: translateX(-50%) scale(1);
+      opacity: 1;
+    }
+    #secretMsgPop .secret-emoji { font-size: 2rem; display: block; margin-bottom: 6px; }
 
     /* --- SLIDE 7: CAKE & SURAT --- */
     #slide7 { background: #1a1a1a; overflow: hidden; }
@@ -204,128 +260,113 @@
     .smoke.rise { animation: smokeRise 2s ease-out forwards; }
     .instruction-text { margin-top: 30px; font-size: 1.2rem; color: #aaa; font-weight: bold; pointer-events: none; }
 
-    .letter-container {
-        position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0);
-        width: 90%; max-width: 500px; 
-        aspect-ratio: 3/4; 
-        z-index: 60; opacity: 0;
-        transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        background: url('surat.jpg') no-repeat center center;
-        background-size: cover; 
-        border-radius: 10px; 
-        box-shadow: 0 10px 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5);
-        display: flex; flex-direction: column; justify-content: center; align-items: center;
-        padding: 20px;
+    /* UPGRADE: Tap counter visual */
+    .tap-hearts {
+      display: flex; gap: 8px; justify-content: center; margin-top: 12px;
+      pointer-events: none;
     }
+    .tap-heart { font-size: 1.5rem; opacity: 0.25; transition: all 0.3s; }
+    .tap-heart.lit { opacity: 1; animation: heartPop 0.4s ease; }
+    @keyframes heartPop {
+      0%   { transform: scale(0.5); }
+      60%  { transform: scale(1.3); }
+      100% { transform: scale(1);   }
+    }
+
+    .letter-container { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 90%; max-width: 500px; aspect-ratio: 3/4; z-index: 60; opacity: 0; transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); background: url('surat.jpg') no-repeat center center; background-size: cover; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,0,0,0.5); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 20px; }
     .letter-container.show { transform: translate(-50%, -50%) scale(1); opacity: 1; pointer-events: auto; }
-    
-    .letter-paper {
-        font-family: 'Handlee', cursive; 
-        color: #3e2723; 
-        text-shadow: 1px 1px 0 rgba(255,255,255,0.6); 
-        background: rgba(255, 255, 255, 0.7); 
-        padding: 20px; border-radius: 5px;
-        width: 85%;
-        height: 85%;
-        overflow-y: auto; 
-        text-align: left;
-    }
+    .letter-paper { font-family: 'Handlee', cursive; color: #3e2723; text-shadow: 1px 1px 0 rgba(255,255,255,0.6); background: rgba(255, 255, 255, 0.7); padding: 20px; border-radius: 5px; width: 85%; height: 85%; overflow-y: auto; text-align: left; }
     .letter-paper::-webkit-scrollbar { width: 5px; }
     .letter-paper::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.2); border-radius: 5px; }
-    
     .letter-paper h2 { margin-top: 0; margin-bottom: 10px; font-size: 1.4rem; border-bottom: 2px dashed #ff2e63; padding-bottom: 5px; text-align: center; }
     .letter-paper p { font-size: 0.9rem; line-height: 1.5; font-weight: 600; margin-bottom: 10px; }
 
-    /* --- SLIDE 8: VIDEO FULLSCREEN --- */
-    #slide8 { 
-        background: #000; 
-        padding: 0;
-        display: flex; justify-content: center; align-items: center; 
-        transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
-    }
-    
-    /* --- SLIDE 9: CREDIT SCENE MOVIE STYLE --- */
-    #slide9 {
-        background: #000;
-        overflow: hidden;
-        display: flex; justify-content: center; align-items: center;
-        flex-direction: column;
-    }
-    
-    .credit-wrapper {
-        position: absolute;
-        bottom: -100%; 
-        width: 100%;
-        text-align: center;
-        font-family: 'Montserrat', sans-serif;
-        color: #fff;
-    }
-    
-    .credit-wrapper.run-credit {
-        animation: rollCredits 15s linear forwards;
-    }
-    
-    @keyframes rollCredits {
-        0% { bottom: -100%; }
-        100% { bottom: 100%; }
-    }
+    /* --- SLIDE 8: VIDEO --- */
+    #slide8 { background: #000; padding: 0; display: flex; justify-content: center; align-items: center; transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out; }
 
-    .credit-title { font-size: 2rem; font-weight: 900; color: #ff2e63; margin-bottom: 40px; text-transform: uppercase; letter-spacing: 2px;}
-    .credit-role { font-size: 0.9rem; font-weight: 400; color: #aaa; margin-top: 20px; text-transform: uppercase; letter-spacing: 1px;}
-    .credit-name { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 10px;}
-    
-    .credit-nav {
-        position: absolute; bottom: 40px;
-        display: flex; gap: 15px; flex-wrap: wrap; justify-content: center;
-        opacity: 0; pointer-events: none; transition: opacity 1s; z-index: 50;
-    }
+    /* --- SLIDE 9: CREDIT --- */
+    #slide9 { background: #000; overflow: hidden; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+    .credit-wrapper { position: absolute; bottom: -100%; width: 100%; text-align: center; font-family: 'Montserrat', sans-serif; color: #fff; }
+    .credit-wrapper.run-credit { animation: rollCredits 15s linear forwards; }
+    @keyframes rollCredits { 0% { bottom: -100%; } 100% { bottom: 100%; } }
+    .credit-title { font-size: 2rem; font-weight: 900; color: #ff2e63; margin-bottom: 40px; text-transform: uppercase; letter-spacing: 2px; }
+    .credit-role { font-size: 0.9rem; font-weight: 400; color: #aaa; margin-top: 20px; text-transform: uppercase; letter-spacing: 1px; }
+    .credit-name { font-size: 1.5rem; font-weight: 700; color: #fff; margin-bottom: 10px; }
+    .credit-nav { position: absolute; bottom: 40px; display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 1s; z-index: 50; }
     .credit-nav.show { opacity: 1; pointer-events: auto; }
-
-    .playback-btn {
-        background: rgba(255, 46, 99, 0.8); border: 2px solid white;
-        color: white; padding: 12px 25px; border-radius: 50px; font-weight: 800;
-        cursor: pointer; transition: 0.3s; font-family: 'Montserrat', sans-serif; text-transform: uppercase; font-size: 0.8rem;
-    }
+    .playback-btn { background: rgba(255, 46, 99, 0.8); border: 2px solid white; color: white; padding: 12px 25px; border-radius: 50px; font-weight: 800; cursor: pointer; transition: 0.3s; font-family: 'Montserrat', sans-serif; text-transform: uppercase; font-size: 0.8rem; }
     .playback-btn:hover { background: white; color: #ff2e63; }
 
-    /* NAV BAWAAN */
+    /* ============================================================ */
+    /* UPGRADE: Tombol nav lebih lucu & pink                        */
+    /* ============================================================ */
     .nav-container { position: fixed; bottom: 30px; left: 0; right: 0; display: flex; justify-content: space-between; padding: 0 40px; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 1s ease-in; }
     .nav-container.show { opacity: 1; pointer-events: auto; }
-    .btn { background: white; color: #ff2e63; border: none; padding: 12px 30px; border-radius: 50px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 20px rgba(0,0,0,0.3); transition: transform 0.2s; }
-    .btn:active { transform: scale(0.95); }
+    .btn {
+      background: white; color: #ff2e63; border: none; padding: 12px 30px;
+      border-radius: 50px; font-weight: 900; cursor: pointer;
+      box-shadow: 0 5px 20px rgba(0,0,0,0.3), 0 0 0 3px rgba(255,46,99,0.3);
+      transition: transform 0.2s, box-shadow 0.2s;
+      font-size: 0.9rem; letter-spacing: 0.5px;
+    }
+    .btn:active { transform: scale(0.92); box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+    .btn:hover  { box-shadow: 0 8px 25px rgba(255,46,99,0.5), 0 0 0 3px rgba(255,46,99,0.5); transform: translateY(-2px); }
+    .btn.btn-next { background: linear-gradient(135deg, #ff2e63, #ff69b4); color: white; }
+    .btn.btn-next::after { content: ' →'; }
 
     /* KEYFRAMES UMUM */
-    @keyframes dropIn { 0% { opacity: 0; transform: translateY(-500px) rotate(var(--target-rot)); } 70% { opacity: 1; transform: translateY(20px) rotate(var(--target-rot)); } 100% { opacity: 1; transform: translateY(0) rotate(var(--target-rot)); } }
-    @keyframes shine { to { background-position: 200% center; } }
-    @keyframes slideInRight { from { transform: translateX(100vw) rotate(-3deg); opacity: 0; } to { transform: translateX(0) rotate(-3deg); opacity: 1; } }
-    @keyframes fadeInUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    @keyframes dropIn      { 0% { opacity: 0; transform: translateY(-500px) rotate(var(--target-rot)); } 70% { opacity: 1; transform: translateY(20px) rotate(var(--target-rot)); } 100% { opacity: 1; transform: translateY(0) rotate(var(--target-rot)); } }
+    @keyframes shine       { to { background-position: 200% center; } }
+    @keyframes slideInRight{ from { transform: translateX(100vw) rotate(-3deg); opacity: 0; } to { transform: translateX(0) rotate(-3deg); opacity: 1; } }
+    @keyframes fadeInUp    { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
     @keyframes verticalShake { 0% { transform: translateY(0); } 25% { transform: translateY(-5px); } 50% { transform: translateY(0); } 75% { transform: translateY(5px); } 100% { transform: translateY(0); } }
-    @keyframes hatBob { 0%, 100% { transform: rotate(-20deg) translateY(0); } 50% { transform: rotate(-20deg) translateY(-10px); } }
-    @keyframes flicker { 0% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) scale(1.1) rotate(5deg); opacity: 0.8; } }
-    @keyframes smokeRise { 0% { opacity: 0.8; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-150px) scale(2); } }
-    @keyframes shakeEnv { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
-    @keyframes blink { 50% { opacity: 0.3; } }
+    @keyframes hatBob      { 0%, 100% { transform: rotate(-20deg) translateY(0); } 50% { transform: rotate(-20deg) translateY(-10px); } }
+    @keyframes flicker     { 0% { transform: translateX(-50%) scale(1); opacity: 1; } 100% { transform: translateX(-50%) scale(1.1) rotate(5deg); opacity: 0.8; } }
+    @keyframes smokeRise   { 0% { opacity: 0.8; transform: translateX(-50%) translateY(0); } 100% { opacity: 0; transform: translateX(-50%) translateY(-150px) scale(2); } }
+    @keyframes shakeEnv    { 10%, 90% { transform: translate3d(-1px, 0, 0); } 20%, 80% { transform: translate3d(2px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+    @keyframes blink       { 50% { opacity: 0.3; } }
     @keyframes smoothFloat { 0% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-6px) rotate(1.5deg); } 100% { transform: translateY(0) rotate(0deg); } }
-    @keyframes popInStagger { 0% { opacity: 0; transform: scale(0.8) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-    @keyframes popInGame { 0% { opacity: 0; transform: translateX(-50%) scale(0.1); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
-    @keyframes rotateBg { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes popInStagger{ 0% { opacity: 0; transform: scale(0.8) translateY(20px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes popInGame   { 0% { opacity: 0; transform: translateX(-50%) scale(0.1); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
+    @keyframes rotateBg    { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
     @keyframes progressRun { from { width: 0%; } to { width: 100%; } }
     @keyframes dragonFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
     @keyframes flashScreen { 0%, 100% { opacity: 0; } 50% { opacity: 0.8; } }
-    @keyframes bounceWalk { 0% { transform: translateY(0); } 100% { transform: translateY(-5px); } }
+    @keyframes bounceWalk  { 0% { transform: translateY(0); } 100% { transform: translateY(-5px); } }
     @keyframes screenShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
-    @keyframes attackAnim { 0% { transform: translateX(0); } 50% { transform: translateX(50px) scale(1.1); } 100% { transform: translateX(0); } }
-    @keyframes koPop { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
-
+    @keyframes attackAnim  { 0% { transform: translateX(0); } 50% { transform: translateX(50px) scale(1.1); } 100% { transform: translateX(0); } }
+    @keyframes koPop       { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
   </style>
 </head>
 <body>
 
   <audio id="bgm" src="timur.mp3" loop preload="auto"></audio>
-  
+
+  <!-- UPGRADE: Floating emoji background -->
+  <div id="floatingEmojis"></div>
+
+  <!-- UPGRADE: Secret message pop (Galaxy slide) -->
+  <div id="secretMsgPop">
+    <span class="secret-emoji">🤭</span>
+    <span id="secretMsgText">psst... ini pesan rahasia!</span>
+  </div>
+
   <div id="overlay">
+    <!-- dekor bubble -->
+    <div class="overlay-bubble" style="width:300px;height:300px;top:-80px;left:-80px;animation-delay:0s;"></div>
+    <div class="overlay-bubble" style="width:200px;height:200px;bottom:-50px;right:-50px;animation-delay:1.5s;"></div>
+    <div class="overlay-bubble" style="width:150px;height:150px;top:40%;right:10%;animation-delay:0.8s;"></div>
+
+    <div class="overlay-label">✨ spesial buat kamu ✨</div>
     <div class="envelope-wrapper" onclick="openEnvelope()">
-      <div class="envelope"><div class="flap"></div><div class="pocket"></div><div class="letter"><h2>For Krucil</h2><p>Ada pesan rahasia...<br>Klik untuk buka!</p></div></div>
+      <div class="envelope">
+        <div class="flap"></div>
+        <div class="pocket"></div>
+        <div class="letter">
+          <h2>For Krucil 💖</h2>
+          <p>Ada pesan rahasia...<br>Klik untuk buka!</p>
+        </div>
+      </div>
     </div>
     <div class="tap-hint">Tap suratnya untuk membuka!</div>
   </div>
@@ -333,147 +374,247 @@
   <div id="wrapper">
     <div class="confetti-container" id="confettiGlobal"></div>
 
-    <div class="slide" id="slide1"><div class="content"><h1 class="title-anim"><span class="bday-hat">🥳</span>BIRTHDAY<br>WRAPPED</h1><div class="label label-anim">20 Bulan...eh Tahun EDITION ✨</div><p class="p-anim">web spesial ini dbuat untuk yang lebih spesial dari martabak:)</p></div></div>
-    <div class="slide" id="slide2"><div class="content"><div class="intro-text">KITA UDAH <br><span class="highlight-word">CHATAN</span>SELAMA...</div><div class="slot-machine"><h1 id="counterNumber">000</h1></div><div id="finalMessage" class="hidden-msg"><div class="result-text">Totalnya <span class="big-days">267 Hari</span><br>(Sekitar 8 bulanan 1 hari loh)</div><p class="p-anim" style="font-size:1rem;margin-top:15px">gak kerasa banget buat aku dan aku harap berlangsung lebih lama lagi hehe </p></div></div></div>
-    
+    <!-- SLIDE 1 -->
+    <div class="slide" id="slide1">
+      <div class="content">
+        <h1 class="title-anim"><span class="bday-hat">🥳</span>BIRTHDAY<br>WRAPPED</h1>
+        <div class="label label-anim">20 Bulan...eh Tahun EDITION ✨</div>
+        <p class="p-anim">web spesial ini dbuat untuk yang lebih spesial dari martabak:)</p>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="slide2">
+      <div class="content">
+        <div class="intro-text">KITA UDAH <br><span class="highlight-word">CHATAN</span>SELAMA...</div>
+        <div class="slot-machine"><h1 id="counterNumber">000</h1></div>
+        <div id="finalMessage" class="hidden-msg">
+          <div class="result-text">Totalnya <span class="big-days">267 Hari</span><br>(Sekitar 8 bulanan 1 hari loh)</div>
+          <p class="p-anim" style="font-size:1rem;margin-top:15px">gak kerasa banget buat aku dan aku harap berlangsung lebih lama lagi hehe </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
     <div class="slide" id="slide3">
-        <div class="content" style="width: 100%;">
-            <div class="slide3-title" id="title3">✨BEST MOMENT<br>for Me From Us✨</div>
-            
-            <div class="photo-row">
-                <div class="photo-card" id="pc1"><img src="moment 1.jpeg" onerror="this.style.opacity='0'"></div>
-                <div class="photo-card" id="pc2"><img src="moment 2.jpeg" onerror="this.style.opacity='0'"></div>
-                <div class="photo-card" id="pc3"><img src="moment 3.jpeg" onerror="this.style.opacity='0'"></div>
-            </div>
-            
-            <div class="label" style="margin-top:15px; font-size: 0.9rem;">masih bisa via wa doang hahaha:(✨</div>
-        </div>
-    </div>
-    
-    <div class="slide" id="slide4"><div class="aurora"></div><div class="content spotify-container"><div class="lyric-line">Namun tiap kudengar namamu</div><div class="lyric-line">Makin terbayang masa depanku</div><div class="lyric-line">Semakin jelas tujuan</div><div class="lyric-line">Dan yang 'ku harus lakukan</div><div class="lyric-line">Saat aku dan kamu bicara</div><div class="lyric-line">Tentang harapan dan cita-cita</div><div class="lyric-line">Semua yang kita damba</div><div class="lyric-line">Akan terasa seperti amat nyata </div></div><div class="player-ui"><div class="song-info"><div class="album-art"></div><div><div style="color:white">Timur</div><div style="color:#aaa;font-size:0.8em">The Adams</div></div></div><div class="progress-bar"><div class="progress-fill"></div></div></div></div>
-    <div class="slide" id="slide5"><div class="game-scene"><div class="battle-flash" id="battleFlash"></div><div id="koText">K.O.!</div><img src="ksatria.png" class="sprite knight-img" id="knight"><img src="naga.png" class="sprite dragon-img" id="dragon"><img src="princess.png" class="sprite princess-img" id="princess"><img src="menara.png" class="sprite tower-img" alt="Menara"><div class="chat-bubble chat-knight" id="chatKnight">Are u okay my Timur?</div><div class="chat-bubble chat-princess" id="chatPrincess">Thanks for saving me!</div></div><div class="rpg-box" id="rpgBox"><div class="rpg-header">✨ MY RECAP ABOUT YOU ✨</div><div class="rpg-line" id="rpg1">Menurut aku kamu...<br><span class="rpg-highlight">Yang lebih lucu dari Sule</span></div><div class="rpg-line" id="rpg2">Top Artist:<br><span class="rpg-highlight">YOU</span><span class="rpg-sub">(My Favorite Person anjay)</span></div><div class="rpg-line" id="rpg3">My Hope:<br><span class="rpg-highlight">Being MU Fans with me haha and Get a date with me hehe maybe...?</span></div></div></div>
+      <div class="content" style="width: 100%;">
+        <!-- UPGRADE: Sticker dekor -->
+        <div class="slide3-sticker" style="top:10px;left:10px;">🌸</div>
+        <div class="slide3-sticker" style="top:10px;right:10px;animation-delay:0.5s;">💕</div>
+        <div class="slide3-sticker" style="bottom:80px;left:15px;animation-delay:1s;">⭐</div>
+        <div class="slide3-sticker" style="bottom:80px;right:15px;animation-delay:1.5s;">🎀</div>
 
+        <div class="slide3-title" id="title3">✨BEST MOMENT<br>for Me From Us✨</div>
+        <div class="photo-row">
+          <div class="photo-card" id="pc1"><img src="moment 1.jpeg" onerror="this.style.opacity='0'"></div>
+          <div class="photo-card" id="pc2"><img src="moment 2.jpeg" onerror="this.style.opacity='0'"></div>
+          <div class="photo-card" id="pc3"><img src="moment 3.jpeg" onerror="this.style.opacity='0'"></div>
+        </div>
+        <div class="label" style="margin-top:15px; font-size: 0.9rem;">masih bisa via wa doang hahaha:(✨</div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="slide4">
+      <div class="aurora"></div>
+      <div class="content spotify-container">
+        <div class="lyric-line">Namun tiap kudengar namamu</div>
+        <div class="lyric-line">Makin terbayang masa depanku</div>
+        <div class="lyric-line">Semakin jelas tujuan</div>
+        <div class="lyric-line">Dan yang 'ku harus lakukan</div>
+        <div class="lyric-line">Saat aku dan kamu bicara</div>
+        <div class="lyric-line">Tentang harapan dan cita-cita</div>
+        <div class="lyric-line">Semua yang kita damba</div>
+        <div class="lyric-line">Akan terasa seperti amat nyata </div>
+      </div>
+      <div class="player-ui">
+        <div class="song-info"><div class="album-art"></div><div><div style="color:white">Timur</div><div style="color:#aaa;font-size:0.8em">The Adams</div></div></div>
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 RPG -->
+    <div class="slide" id="slide5">
+      <div class="game-scene">
+        <div class="battle-flash" id="battleFlash"></div>
+        <div id="koText">K.O.!</div>
+        <img src="ksatria.png"  class="sprite knight-img"  id="knight">
+        <img src="naga.png"     class="sprite dragon-img"  id="dragon">
+        <img src="princess.png" class="sprite princess-img" id="princess">
+        <img src="menara.png"   class="sprite tower-img"   alt="Menara">
+        <div class="chat-bubble chat-knight"   id="chatKnight">Are u okay my Timur?</div>
+        <div class="chat-bubble chat-princess" id="chatPrincess">Thanks for saving me!</div>
+      </div>
+      <div class="rpg-box" id="rpgBox">
+        <div class="rpg-header">✨ MY RECAP ABOUT YOU ✨</div>
+        <div class="rpg-line" id="rpg1">Menurut aku kamu...<br><span class="rpg-highlight">Yang lebih lucu dari Sule</span></div>
+        <div class="rpg-line" id="rpg2">Top Artist:<br><span class="rpg-highlight">YOU</span><span class="rpg-sub">(My Favorite Person anjay)</span></div>
+        <div class="rpg-line" id="rpg3">My Hope:<br><span class="rpg-highlight">Being MU Fans with me haha and Get a date with me hehe maybe...?</span></div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 GALAXY -->
     <div class="slide" id="slide6">
-        <div class="galaxy-depth stars-3"></div>
-        <div class="galaxy-depth stars-2"></div>
-        <div class="galaxy-depth stars-1"></div>
-        
-        <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f680.svg" class="rocket" id="galaxyRocket" alt="Rocket">
-        
-        <canvas id="galaxyCanvas"></canvas>
-        
-        <div class="galaxy-ui">
-            <div class="galaxy-hint" id="galaxyHint">Usap bintang-bintangnya... ✨</div>
-            <div class="progress-track"><div class="progress-bar-galaxy" id="galaxyProgress"></div></div>
-        </div>
+      <div class="galaxy-depth stars-3"></div>
+      <div class="galaxy-depth stars-2"></div>
+      <div class="galaxy-depth stars-1"></div>
+      <img src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/1f680.svg" class="rocket" id="galaxyRocket" alt="Rocket">
+      <canvas id="galaxyCanvas"></canvas>
+      <div class="galaxy-ui">
+        <div class="galaxy-hint" id="galaxyHint">Usap bintang-bintangnya... ✨</div>
+        <div class="progress-track"><div class="progress-bar-galaxy" id="galaxyProgress"></div></div>
+      </div>
     </div>
 
+    <!-- SLIDE 7 CAKE -->
     <div class="slide" id="slide7">
-        <div class="content">
-            <div class="candle-stage" id="candleStage" onclick="tapCandle()">
-                <div class="flame" id="flame"></div>
-                <div class="candle"></div>
-                <div class="cake"><div class="icing"></div></div>
-                <div class="smoke" id="smoke">💨</div>
-                <div class="instruction-text" id="candleText">Tap 3 kali untuk tiup lilin!</div>
-            </div>
-            
-            <div class="letter-container" id="letterContainer">
-                <div class="letter-paper">
-                    <h2>Selamat Ulang Tahun Kerucil! 🎉</h2>
-                    <p>Hai, Krucill,<br><br>
-                    Happy Birthday ya yang ke 20 bulan ………eh Tahun deh. Masih sering ketuker kalau liat kamu yang gemesin itu ahahaha. oiya aku buat web ini buat ngerayain kamu loh, orang yang lebih spesial daripada martabak spesial (masokk lagi). <br><br>
-                    Mungkin aku jelasin singkat kali ya, Backsound yang aku pake itu Timur dari The adams, karena menurut aku lagu ini adalah lagu yang cocok banget buat deskripsiin tentang harapan dan masa depan dan cocok buat nemenin halaman-halaman di sini.<br><br>
-                    Soal cerita ksatria dan naga, itu bukan tentang diselamatkan atau menyelamatkan siapa pun. Itu cuma caraku menggambarkan kamu. Di satu sisi kamu keliatan mini dan gemes, tapi di sisi lain aku lihat kamu sebagai pribadi yang tangguh—yang bisa ngadepin proker, akademik, dan hal-hal ribet lainnya dengan caramu sendiri. Di cerita ini, kamu yang ngalahin naganya. Keren Banget Kerucil.<br><br>
-                    Intinya, aku mau ucapin Selamat Ulang Tahun buat kamu, ini kali pertama aku ngucapin ke kamu jadi aku kemas kreatif sedikit. Aku harap semua hal yang baik selalu ada didekat kamu yaa dan semua yang kamu impikan bisa terkabul. <br><br>
-                    btw, aku sih hal yang baik itu ahahaha. <br><br>
-                    Maaf ya cuma bisa kasih web sederhana ini. Tapi ini dibikin pake hati loh hehe. <br><br>
-                    <b>Semoga suka!</b>
-                    </p>
-                </div>
-            </div>
+      <div class="content">
+        <div class="candle-stage" id="candleStage" onclick="tapCandle()">
+          <div class="flame" id="flame"></div>
+          <div class="candle"></div>
+          <div class="cake"><div class="icing"></div></div>
+          <div class="smoke" id="smoke">💨</div>
+          <div class="instruction-text" id="candleText">Tap 3 kali untuk tiup lilin!</div>
+          <!-- UPGRADE: visual tap counter -->
+          <div class="tap-hearts">
+            <span class="tap-heart" id="th1">💖</span>
+            <span class="tap-heart" id="th2">💖</span>
+            <span class="tap-heart" id="th3">💖</span>
+          </div>
         </div>
+        <div class="letter-container" id="letterContainer">
+          <div class="letter-paper">
+            <h2>Selamat Ulang Tahun Kerucil! 🎉</h2>
+            <p>Hai, Krucill,<br><br>
+            Happy Birthday ya yang ke 20 bulan ………eh Tahun deh. Masih sering ketuker kalau liat kamu yang gemesin itu ahahaha. oiya aku buat web ini buat ngerayain kamu loh, orang yang lebih spesial daripada martabak spesial (masokk lagi). <br><br>
+            Mungkin aku jelasin singkat kali ya, Backsound yang aku pake itu Timur dari The adams, karena menurut aku lagu ini adalah lagu yang cocok banget buat deskripsiin tentang harapan dan masa depan dan cocok buat nemenin halaman-halaman di sini.<br><br>
+            Soal cerita ksatria dan naga, itu bukan tentang diselamatkan atau menyelamatkan siapa pun. Itu cuma caraku menggambarkan kamu. Di satu sisi kamu keliatan mini dan gemes, tapi di sisi lain aku lihat kamu sebagai pribadi yang tangguh—yang bisa ngadepin proker, akademik, dan hal-hal ribet lainnya dengan caramu sendiri. Di cerita ini, kamu yang ngalahin naganya. Keren Banget Kerucil.<br><br>
+            Intinya, aku mau ucapin Selamat Ulang Tahun buat kamu, ini kali pertama aku ngucapin ke kamu jadi aku kemas kreatif sedikit. Aku harap semua hal yang baik selalu ada didekat kamu yaa dan semua yang kamu impikan bisa terkabul. <br><br>
+            btw, aku sih hal yang baik itu ahahaha. <br><br>
+            Maaf ya cuma bisa kasih web sederhana ini. Tapi ini dibikin pake hati loh hehe. <br><br>
+            <b>Semoga suka!</b>
+            </p>
+          </div>
+        </div>
+      </div>
     </div>
 
+    <!-- SLIDE 8 VIDEO -->
     <div class="slide" id="slide8">
-        <video id="finalVideo" src="Happy Birthday Krucil.mp4" playsinline style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;"></video>
-        </div>
-    
+      <video id="finalVideo" src="Happy Birthday Krucil.mp4" playsinline style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;"></video>
+    </div>
+
+    <!-- SLIDE 9 CREDIT -->
     <div class="slide" id="slide9">
-        <div class="credit-wrapper" id="creditRoll">
-            <div class="credit-title">Terima Kasih</div>
-            
-            <div class="credit-role">Pembuat Web</div>
-            <div class="credit-name">Simon</div>
-            
-            <div class="credit-role">Sutradara Utama</div>
-            <div class="credit-name">Aku</div>
-            
-            <div class="credit-role">Asisten Sutradara</div>
-            <div class="credit-name">Rico</div>
-            
-            <div class="credit-role">Tim Kreatif</div>
-            <div class="credit-name">Aku</div>
-            
-            <div class="credit-role">Copywriter</div>
-            <div class="credit-name">Aku</div>
-            
-            <div class="credit-role">Project Officer</div>
-            <div class="credit-name">Aku</div>
-            
-            <div class="credit-role">Calon Komisaris</div>
-            <div class="credit-name">Aku</div>
-            
-            <div class="credit-role">Paling Menggemaskan alias MBG na atu</div>
-            <div class="credit-name">Kamu hahaha</div>
-            
-            <div style="margin-top: 60px; font-style: italic; font-size: 0.9rem; color: #ff2e63;">
-                — Fin —
-            </div>
-        </div>
-        
-        <div class="credit-nav" id="creditBtns">
-            <button class="playback-btn" onclick="changeSlide(-1)">Kembali ke Video</button>
-            <button class="playback-btn" onclick="location.reload()">Ulangi dari Awal</button>
-        </div>
+      <div class="credit-wrapper" id="creditRoll">
+        <div class="credit-title">Terima Kasih</div>
+        <div class="credit-role">Pembuat Web</div><div class="credit-name">Simon</div>
+        <div class="credit-role">Sutradara Utama</div><div class="credit-name">Aku</div>
+        <div class="credit-role">Asisten Sutradara</div><div class="credit-name">Rico</div>
+        <div class="credit-role">Tim Kreatif</div><div class="credit-name">Aku</div>
+        <div class="credit-role">Copywriter</div><div class="credit-name">Aku</div>
+        <div class="credit-role">Project Officer</div><div class="credit-name">Aku</div>
+        <div class="credit-role">Calon Komisaris</div><div class="credit-name">Aku</div>
+        <div class="credit-role">Paling Menggemaskan alias MBG na atu</div><div class="credit-name">Kamu hahaha</div>
+        <div style="margin-top: 60px; font-style: italic; font-size: 0.9rem; color: #ff2e63;">— Fin —</div>
+      </div>
+      <div class="credit-nav" id="creditBtns">
+        <button class="playback-btn" onclick="changeSlide(-1)">Kembali ke Video</button>
+        <button class="playback-btn" onclick="location.reload()">Ulangi dari Awal</button>
+      </div>
     </div>
 
   </div>
 
-  <div class="nav-container" id="navControls"><button class="btn" onclick="changeSlide(-1)">Back</button><button class="btn" onclick="changeSlide(1)">Next</button></div>
+  <!-- UPGRADE: Tombol nav dengan class btn-next -->
+  <div class="nav-container" id="navControls">
+    <button class="btn" onclick="changeSlide(-1)">← Back</button>
+    <button class="btn btn-next" id="btnNext" onclick="changeSlide(1)">Next</button>
+  </div>
 
   <script>
     // --- GLOBAL SETUP ---
     const timeSlide1 = 6000; const timeSlide2 = 14000; const timeSlide3 = 23000; const targetDays = 267;
-    const bgm = document.getElementById('bgm'); const overlay = document.getElementById('overlay'); const envelope = document.querySelector('.envelope');
+    const bgm = document.getElementById('bgm');
+    const overlay = document.getElementById('overlay');
+    const envelope = document.querySelector('.envelope');
     let autoPilot = true;
-    let hasSeenGalaxyIntro = false; 
+    let hasSeenGalaxyIntro = false;
 
-    // --- CONFETTI ---
+    // ============================================================
+    // UPGRADE: Floating emoji background
+    // ============================================================
+    (function initFloatingEmojis() {
+      const container = document.getElementById('floatingEmojis');
+      const emojiList = ['🎂','🎈','💕','🌸','🎀','✨','🎉','💖','🍓','🎊'];
+      for (let i = 0; i < 18; i++) {
+        const el = document.createElement('div');
+        el.className = 'float-emoji';
+        el.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+        el.style.setProperty('--dur',   (Math.random() * 8 + 8) + 's');
+        el.style.setProperty('--delay', '-' + (Math.random() * 12) + 's');
+        el.style.setProperty('--left',  (Math.random() * 100) + '%');
+        container.appendChild(el);
+      }
+    })();
+
+    // ============================================================
+    // UPGRADE: Sparkle cursor trail
+    // ============================================================
+    const pinkPalette = ['#ff69b4','#ffb3d1','#ff2e63','#ffe4f0','#fff','#ffd1e8'];
+    document.addEventListener('mousemove', createSparkle);
+    document.addEventListener('touchmove', e => {
+      const t = e.touches[0];
+      createSparkle({ clientX: t.clientX, clientY: t.clientY });
+    });
+    let sparkleThrottle = 0;
+    function createSparkle(e) {
+      if (Date.now() - sparkleThrottle < 50) return;
+      sparkleThrottle = Date.now();
+      const sp = document.createElement('div');
+      sp.className = 'sparkle';
+      const size = Math.random() * 10 + 6;
+      sp.style.cssText = `left:${e.clientX - size/2}px;top:${e.clientY - size/2}px;width:${size}px;height:${size}px;background:${pinkPalette[Math.floor(Math.random()*pinkPalette.length)]};`;
+      document.body.appendChild(sp);
+      setTimeout(() => sp.remove(), 700);
+    }
+
+    // ============================================================
+    // UPGRADE: Confetti lebih beragam bentuk & warna
+    // ============================================================
     function createConfetti() {
-        const container = document.getElementById('confettiGlobal'); container.innerHTML = '';
-        const colors = ['#ff2e63', '#ffe066', '#54e346', '#00d2ff', '#ffffff'];
-        for (let i = 0; i < 40; i++) { 
-            const el = document.createElement('div'); el.classList.add('confetti');
-            el.style.left = Math.random() * 100 + '%'; el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-            el.style.animation = `gentleFall ${Math.random() * 5 + 10}s linear infinite`; el.style.animationDelay = `-${Math.random() * 10}s`;
-            container.appendChild(el);
-        }
+      const container = document.getElementById('confettiGlobal');
+      container.innerHTML = '';
+      const colors  = ['#ff2e63','#ffe066','#54e346','#00d2ff','#ffffff','#ff69b4','#ffb3d1','#c084fc'];
+      const shapes  = ['circle','star'];
+      for (let i = 0; i < 55; i++) {
+        const el = document.createElement('div');
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        el.classList.add('confetti', shape);
+        const size = Math.random() * 6 + 6;
+        el.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;background:${colors[Math.floor(Math.random()*colors.length)]};animation:gentleFall ${Math.random()*5+8}s linear infinite;animation-delay:-${Math.random()*10}s;`;
+        container.appendChild(el);
+      }
     }
     createConfetti();
 
-    function confettiExplosion() {
-        for(let i=0; i<100; i++) createConfetti();
-    }
+    function confettiExplosion() { for(let i=0; i<3; i++) createConfetti(); }
 
+    // ============================================================
+    // Envelope & open
+    // ============================================================
     function openEnvelope() {
-      // Putar musik instan!
-      bgm.play().catch(err => console.log("Pastikan nama file lagumu benar-benar 'timur.mp3' di folder ini!"));
-      
+      bgm.play().catch(() => {});
       envelope.classList.add('shake-env');
       setTimeout(() => {
-        envelope.classList.remove('shake-env'); envelope.classList.add('open'); 
-        setTimeout(() => { overlay.classList.add('fade-out'); showSlide(1); setTimeout(() => { overlay.style.display = 'none'; }, 1000); runTimeline(); }, 1500);
+        envelope.classList.remove('shake-env');
+        envelope.classList.add('open');
+        setTimeout(() => {
+          overlay.classList.add('fade-out');
+          showSlide(1);
+          setTimeout(() => { overlay.style.display = 'none'; }, 1000);
+          runTimeline();
+        }, 1500);
       }, 500);
     }
 
@@ -486,331 +627,380 @@
       }, timeSlide1);
     }
 
-    // FUNGSI MEMUNCULKAN FOTO BERDAMPINGAN DENGAN WAKTU BERURUTAN
     function playPhotoAnimation() {
-        document.getElementById('title3').classList.add('show');
-        
-        const m1 = document.getElementById('pc1');
-        const m2 = document.getElementById('pc2');
-        const m3 = document.getElementById('pc3');
-        
-        // Pastikan class di-reset dulu
-        m1.classList.remove('drop', 'sway');
-        m2.classList.remove('drop', 'sway');
-        m3.classList.remove('drop', 'sway');
-
-        // Munculkan secara berurutan
-        setTimeout(() => { m1.classList.add('drop'); }, 500);
-        setTimeout(() => { m2.classList.add('drop'); }, 3500);
-        setTimeout(() => { m3.classList.add('drop'); }, 6500);
-        
-        // Efek melayang pelan aktif setelah semuanya muncul
-        setTimeout(() => { 
-            m1.classList.add('sway'); 
-            m2.classList.add('sway'); 
-            m3.classList.add('sway'); 
-        }, 8500);
+      document.getElementById('title3').classList.add('show');
+      const [m1,m2,m3] = ['pc1','pc2','pc3'].map(id => document.getElementById(id));
+      [m1,m2,m3].forEach(m => m.classList.remove('drop','sway'));
+      setTimeout(() => m1.classList.add('drop'), 500);
+      setTimeout(() => m2.classList.add('drop'), 3500);
+      setTimeout(() => m3.classList.add('drop'), 6500);
+      setTimeout(() => { [m1,m2,m3].forEach(m => m.classList.add('sway')); }, 8500);
     }
 
     function runSpotifyLyrics() {
-      const lines = document.querySelectorAll('.lyric-line'); lines.forEach(l => l.classList.remove('active'));
-      
-      // WAKTU LIRIK DIMUNDURKAN TOTAL SESUAI PERMINTAAN (Diatur presisi untuk lagu Timur)
-      setTimeout(() => highlight(0), 1800); 
-      setTimeout(() => highlight(1), 5800); 
+      const lines = document.querySelectorAll('.lyric-line');
+      lines.forEach(l => l.classList.remove('active'));
+      setTimeout(() => highlight(0), 1800);
+      setTimeout(() => highlight(1), 5800);
       setTimeout(() => highlight(2), 10800);
-      setTimeout(() => highlight(3), 11800); 
-      setTimeout(() => highlight(4), 18800); 
+      setTimeout(() => highlight(3), 11800);
+      setTimeout(() => highlight(4), 18800);
       setTimeout(() => highlight(5), 23800);
-      setTimeout(() => highlight(6), 27800); 
+      setTimeout(() => highlight(6), 27800);
       setTimeout(() => highlight(7), 30800);
       setTimeout(() => { autoPilot = false; currentIdx = 5; showSlide(5); playRPGSequence(); }, 36800);
     }
-    
-    function highlight(index) { document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('active')); if(document.querySelectorAll('.lyric-line')[index]) document.querySelectorAll('.lyric-line')[index].classList.add('active'); }
+
+    function highlight(index) {
+      document.querySelectorAll('.lyric-line').forEach(l => l.classList.remove('active'));
+      const el = document.querySelectorAll('.lyric-line')[index];
+      if (el) el.classList.add('active');
+    }
 
     function showControls() { document.getElementById('navControls').classList.add('show'); }
-    
-    let currentIdx = 4; 
+
+    let currentIdx = 4;
     function changeSlide(dir) {
       if (currentIdx === 6 && dir === 1) {
-          const rocket = document.getElementById('galaxyRocket');
-          rocket.classList.add('transition-effect'); 
-          
-          setTimeout(() => {
-              currentIdx = 7;
-              showSlide(7); 
-              document.getElementById('slide7').classList.add('drop-in-active'); 
-          }, 3300); 
-          return;
+        const rocket = document.getElementById('galaxyRocket');
+        rocket.classList.add('transition-effect');
+        setTimeout(() => {
+          currentIdx = 7;
+          showSlide(7);
+          document.getElementById('slide7').classList.add('drop-in-active');
+        }, 3300);
+        return;
       }
 
-      currentIdx += dir; if (currentIdx < 1) currentIdx = 1; if (currentIdx > 9) currentIdx = 9;
-      
-      // Stop confetti if entering slide 6, 7, 8, 9
-      if (currentIdx >= 6) { document.getElementById('confettiGlobal').style.display = 'none'; } 
-      else { document.getElementById('confettiGlobal').style.display = 'block'; }
+      currentIdx += dir;
+      if (currentIdx < 1) currentIdx = 1;
+      if (currentIdx > 9) currentIdx = 9;
+
+      if (currentIdx >= 6) {
+        document.getElementById('confettiGlobal').style.display = 'none';
+        document.getElementById('floatingEmojis').style.display = 'none';
+      } else {
+        document.getElementById('confettiGlobal').style.display = 'block';
+        document.getElementById('floatingEmojis').style.display = 'block';
+      }
 
       showSlide(currentIdx);
       if (currentIdx === 5) playRPGSequence();
-      if (currentIdx === 6) initGalaxyParticles(); 
-      
-      const vid = document.getElementById('finalVideo');
+      if (currentIdx === 6) initGalaxyParticles();
+
+      const vid    = document.getElementById('finalVideo');
       const navBot = document.getElementById('navControls');
-      
-      // ATURAN VIDEO
+      const btnNext = document.getElementById('btnNext');
+
       if (currentIdx === 8) {
-          if(vid) vid.play().catch(e => console.log(e));
-          navBot.style.display = 'flex'; // Navigasi muncul agar bisa ke Credit Scene
-          
-          // Fitur ganti teks Next jadi tulisan Credit
-          navBot.querySelector('button:nth-child(2)').innerText = 'Lihat Credit';
+        if(vid) vid.play().catch(() => {});
+        navBot.style.display = 'flex';
+        btnNext.innerText = 'Lihat Credit →';
+        btnNext.classList.remove('btn-next');
+        btnNext.style.background = 'linear-gradient(135deg,#ff2e63,#ff69b4)';
+        btnNext.style.color = 'white';
       } else {
-          if(vid) vid.pause();
-          navBot.style.display = 'flex'; 
-          navBot.querySelector('button:nth-child(2)').innerText = 'Next';
+        if(vid) vid.pause();
+        navBot.style.display = 'flex';
+        btnNext.innerText = 'Next';
+        btnNext.classList.add('btn-next');
+        btnNext.style.background = '';
+        btnNext.style.color = '';
       }
-      
-      // ATURAN CREDIT SCENE
-      if(currentIdx === 9){
-          navBot.style.display = 'none'; // Sembunyikan navigasi bawaan
-          startCreditRoll();
+
+      if (currentIdx === 9) {
+        navBot.style.display = 'none';
+        startCreditRoll();
       } else {
-          // Reset Credit jika ditekan tombol back
-          document.getElementById('creditRoll').classList.remove('run-credit');
-          document.getElementById('creditBtns').classList.remove('show');
+        document.getElementById('creditRoll').classList.remove('run-credit');
+        document.getElementById('creditBtns').classList.remove('show');
       }
     }
 
-    function showSlide(id) { document.querySelectorAll('.slide').forEach(s => {s.classList.remove('active', 'drop-in-active');}); document.getElementById('slide' + id).classList.add('active'); }
+    function showSlide(id) {
+      document.querySelectorAll('.slide').forEach(s => s.classList.remove('active','drop-in-active'));
+      document.getElementById('slide' + id).classList.add('active');
+    }
 
-    // --- FUNGSI CREDIT SCENE ---
     function startCreditRoll() {
-        const roll = document.getElementById('creditRoll');
-        const btns = document.getElementById('creditBtns');
-        
-        // Mulai animasi
-        roll.classList.add('run-credit');
-        
-        // Munculkan tombol navigasi setelah animasi teks hampir selesai (detik ke-14)
-        setTimeout(() => {
-            btns.classList.add('show');
-        }, 14000);
+      const roll = document.getElementById('creditRoll');
+      const btns = document.getElementById('creditBtns');
+      roll.classList.add('run-credit');
+      setTimeout(() => btns.classList.add('show'), 14000);
     }
 
-    // --- RPG ---
+    // ============================================================
+    // RPG
+    // ============================================================
     function playRPGSequence() {
-        const slide5 = document.getElementById('slide5'); const knight = document.getElementById('knight'); const dragon = document.getElementById('dragon'); const princess = document.getElementById('princess');
-        const flash = document.getElementById('battleFlash'); const koText = document.getElementById('koText'); const rpgBox = document.getElementById('rpgBox'); const chatK = document.getElementById('chatKnight'); const chatP = document.getElementById('chatPrincess');
-        
-        knight.style.transition = 'none'; knight.style.left = "-30%"; knight.classList.remove('walk', 'attack');
-        dragon.classList.remove('dead', 'hit'); dragon.style.opacity = 1;
-        princess.style.transition = 'none'; princess.style.bottom = '22%'; princess.style.right = '6%';
-        koText.classList.remove('show-ko'); rpgBox.classList.remove('rpg-show'); chatK.style.opacity = 0; chatP.style.opacity = 0;
-        document.querySelectorAll('.rpg-line').forEach(el => el.classList.remove('reveal'));
+      const slide5   = document.getElementById('slide5');
+      const knight   = document.getElementById('knight');
+      const dragon   = document.getElementById('dragon');
+      const princess = document.getElementById('princess');
+      const flash    = document.getElementById('battleFlash');
+      const koText   = document.getElementById('koText');
+      const rpgBox   = document.getElementById('rpgBox');
+      const chatK    = document.getElementById('chatKnight');
+      const chatP    = document.getElementById('chatPrincess');
 
-        setTimeout(() => { knight.style.transition = 'left 2.5s linear'; knight.style.left = '35%'; knight.classList.add('walk'); }, 100);
-        setTimeout(() => { knight.classList.remove('walk'); knight.classList.add('attack'); }, 2600);
-        setTimeout(() => { flash.classList.add('flash'); slide5.classList.add('shake-screen'); dragon.classList.add('hit'); }, 2800);
-        setTimeout(() => { flash.classList.remove('flash'); void flash.offsetWidth; flash.classList.add('flash'); slide5.classList.remove('shake-screen'); void slide5.offsetWidth; slide5.classList.add('shake-screen'); }, 3800);
-        setTimeout(() => { dragon.classList.remove('hit'); dragon.classList.add('dead'); slide5.classList.remove('shake-screen'); knight.classList.remove('attack'); koText.classList.add('show-ko'); setTimeout(() => koText.classList.remove('show-ko'), 1000); }, 4800);
-        setTimeout(() => { princess.style.transition = 'all 2.5s ease-in-out'; princess.style.bottom = '8%'; princess.style.right = '45%'; }, 5700);
-        setTimeout(() => { chatK.style.opacity = 1; }, 8200); setTimeout(() => { chatP.style.opacity = 1; }, 10200); 
-        setTimeout(() => { rpgBox.classList.add('rpg-show'); setTimeout(() => document.getElementById('rpg1').classList.add('reveal'), 500); setTimeout(() => document.getElementById('rpg2').classList.add('reveal'), 2500); setTimeout(() => document.getElementById('rpg3').classList.add('reveal'), 4500); setTimeout(() => { showControls(); }, 5500); }, 12200);
+      knight.style.transition = 'none'; knight.style.left = "-30%"; knight.classList.remove('walk','attack');
+      dragon.classList.remove('dead','hit'); dragon.style.opacity = 1;
+      princess.style.transition = 'none'; princess.style.bottom = '22%'; princess.style.right = '6%';
+      koText.classList.remove('show-ko'); rpgBox.classList.remove('rpg-show');
+      chatK.style.opacity = 0; chatP.style.opacity = 0;
+      document.querySelectorAll('.rpg-line').forEach(el => el.classList.remove('reveal'));
+
+      setTimeout(() => { knight.style.transition = 'left 2.5s linear'; knight.style.left = '35%'; knight.classList.add('walk'); }, 100);
+      setTimeout(() => { knight.classList.remove('walk'); knight.classList.add('attack'); }, 2600);
+      setTimeout(() => { flash.classList.add('flash'); slide5.classList.add('shake-screen'); dragon.classList.add('hit'); }, 2800);
+      setTimeout(() => { flash.classList.remove('flash'); void flash.offsetWidth; flash.classList.add('flash'); slide5.classList.remove('shake-screen'); void slide5.offsetWidth; slide5.classList.add('shake-screen'); }, 3800);
+      setTimeout(() => { dragon.classList.remove('hit'); dragon.classList.add('dead'); slide5.classList.remove('shake-screen'); knight.classList.remove('attack'); koText.classList.add('show-ko'); setTimeout(() => koText.classList.remove('show-ko'), 1000); }, 4800);
+      setTimeout(() => { princess.style.transition = 'all 2.5s ease-in-out'; princess.style.bottom = '8%'; princess.style.right = '45%'; }, 5700);
+      setTimeout(() => { chatK.style.opacity = 1; }, 8200);
+      setTimeout(() => { chatP.style.opacity = 1; }, 10200);
+      setTimeout(() => {
+        rpgBox.classList.add('rpg-show');
+        setTimeout(() => document.getElementById('rpg1').classList.add('reveal'), 500);
+        setTimeout(() => document.getElementById('rpg2').classList.add('reveal'), 2500);
+        setTimeout(() => document.getElementById('rpg3').classList.add('reveal'), 4500);
+        setTimeout(() => { showControls(); }, 5500);
+      }, 12200);
     }
 
-    // --- SLIDE 6: GALAXY ---
+    // ============================================================
+    // SLIDE 6: GALAXY
+    // ============================================================
     let particles = [];
     let canvas6, ctx6;
     let mouse = { x: null, y: null, radius: 100 };
     let interactionScore = 0;
-    let currentPhase = 0; 
+    let currentPhase = 0;
     let isTransitioning = false;
 
+    // UPGRADE: secret messages array (lucu & ceria)
+    const secretMessages = [
+      { emoji: '🤭', text: 'psst... aku nulis ini sambil senyum-senyum sendiri loh 🫣' },
+      { emoji: '💖', text: 'kamu itu lucu banget sumpah, gak bisa dibohongin deh~' },
+      { emoji: '🥺', text: 'serius deh, aku harap kita ketemu beneran suatu hari nanti!' },
+      { emoji: '🎂', text: 'selamat ulang tahun sekali lagi, Kerucil tersayang! 🥳' },
+    ];
+    let secretIdx = 0;
+
+    function showSecretMsg() {
+      const msg = secretMessages[secretIdx % secretMessages.length];
+      secretIdx++;
+      const pop = document.getElementById('secretMsgPop');
+      document.getElementById('secretMsgText').textContent = msg.text;
+      pop.querySelector('.secret-emoji').textContent = msg.emoji;
+      pop.classList.add('pop-show');
+      setTimeout(() => pop.classList.remove('pop-show'), 3000);
+    }
+
     function initGalaxyParticles() {
-        canvas6 = document.getElementById('galaxyCanvas');
-        ctx6 = canvas6.getContext('2d');
-        canvas6.width = window.innerWidth;
-        canvas6.height = window.innerHeight;
-        
-        document.getElementById('galaxyRocket').classList.remove('transition-effect');
+      canvas6 = document.getElementById('galaxyCanvas');
+      ctx6    = canvas6.getContext('2d');
+      canvas6.width  = window.innerWidth;
+      canvas6.height = window.innerHeight;
 
-        if (!hasSeenGalaxyIntro) {
-            currentPhase = 0; 
-            updateHint("Usap bintang-bintangnya... ✨");
-        } else {
-            currentPhase = 4; 
-            updateHint("Usap lagi untuk kejutan...");
-        }
-        
-        interactionScore = 0;
-        isTransitioning = false;
-        document.getElementById('galaxyProgress').style.width = '0%';
+      document.getElementById('galaxyRocket').classList.remove('transition-effect');
 
-        window.addEventListener('mousemove', (e) => {
-            mouse.x = e.x; mouse.y = e.y;
-            const x = (window.innerWidth - e.pageX * 5) / 100; 
-            const y = (window.innerHeight - e.pageY * 5) / 100;
-            document.querySelectorAll('.galaxy-depth').forEach((el, index) => {
-                const speed = (index + 1) * 3;
-                el.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
-            });
-            handleInteraction();
+      if (!hasSeenGalaxyIntro) {
+        currentPhase = 0;
+        updateHint("Usap bintang-bintangnya... ✨");
+      } else {
+        currentPhase = 4;
+        updateHint("Usap lagi untuk kejutan...");
+      }
+
+      interactionScore = 0;
+      isTransitioning = false;
+      document.getElementById('galaxyProgress').style.width = '0%';
+
+      window.addEventListener('mousemove', (e) => {
+        mouse.x = e.x; mouse.y = e.y;
+        const x = (window.innerWidth  - e.pageX * 5) / 100;
+        const y = (window.innerHeight - e.pageY * 5) / 100;
+        document.querySelectorAll('.galaxy-depth').forEach((el, index) => {
+          const speed = (index + 1) * 3;
+          el.style.transform = `translateX(${x * speed}px) translateY(${y * speed}px)`;
         });
-        window.addEventListener('touchmove', (e) => {
-            mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY;
-            handleInteraction();
-        });
+        handleInteraction();
+      });
+      window.addEventListener('touchmove', (e) => {
+        mouse.x = e.touches[0].clientX; mouse.y = e.touches[0].clientY;
+        handleInteraction();
+      });
 
-        initSphere();
-        animateParticles();
+      initSphere();
+      animateParticles();
     }
 
     function handleInteraction() {
-        if(isTransitioning) return;
-        if(currentPhase !== 0 && currentPhase !== 4) return; 
-
-        interactionScore += 0.3; 
-        let percent = Math.min((interactionScore / 300) * 100, 100); 
-        document.getElementById('galaxyProgress').style.width = percent + '%';
-        
-        if(interactionScore > 300) {
-            isTransitioning = true;
-            interactionScore = 0;
-            document.getElementById('galaxyProgress').style.width = '0%';
-            nextGalaxyPhase();
-        }
+      if (isTransitioning) return;
+      if (currentPhase !== 0 && currentPhase !== 4) return;
+      interactionScore += 0.3;
+      let percent = Math.min((interactionScore / 300) * 100, 100);
+      document.getElementById('galaxyProgress').style.width = percent + '%';
+      if (interactionScore > 300) {
+        isTransitioning = true;
+        interactionScore = 0;
+        document.getElementById('galaxyProgress').style.width = '0%';
+        nextGalaxyPhase();
+      }
     }
 
     function nextGalaxyPhase() {
-        if(currentPhase === 0) { 
-            initText(" Lucu Banget sih \nKrucil ini ✨");
-            updateHint("..."); 
-            currentPhase = 1;
-            setTimeout(() => {
-                initText("Eh salah aku...\n( mampus ketahuan)");
-                currentPhase = 2; 
-                setTimeout(() => {
-                    initSphere();
-                    updateHint("Sekali lagi dong usapnya... ✨");
-                    isTransitioning = false; 
-                    currentPhase = 4; 
-                }, 4000); 
-            }, 4000);
-        }
-        else if(currentPhase === 4) { 
-            initText("Happy Birthday\nKrucil! ");
-            updateHint("Yeayyyy! 🎉");
-            document.getElementById('confettiGlobal').style.display = 'block'; createConfetti();
-            showControls(); 
-            hasSeenGalaxyIntro = true; 
-            currentPhase = 5;
-        }
+      if (currentPhase === 0) {
+        // UPGRADE: tampilkan secret message saat phase 0 selesai
+        showSecretMsg();
+        initText(" Lucu Banget sih \nKrucil ini ✨");
+        updateHint("...");
+        currentPhase = 1;
+        setTimeout(() => {
+          showSecretMsg();
+          initText("Eh salah aku...\n( mampus ketahuan)");
+          currentPhase = 2;
+          setTimeout(() => {
+            initSphere();
+            updateHint("Sekali lagi dong usapnya... ✨");
+            isTransitioning = false;
+            currentPhase = 4;
+          }, 4000);
+        }, 4000);
+      } else if (currentPhase === 4) {
+        showSecretMsg();
+        initText("Happy Birthday\nKrucil! 🎂");
+        updateHint("Yeayyyy! 🎉");
+        document.getElementById('confettiGlobal').style.display = 'block';
+        document.getElementById('floatingEmojis').style.display = 'block';
+        createConfetti();
+        showControls();
+        hasSeenGalaxyIntro = true;
+        currentPhase = 5;
+      }
     }
 
     function updateHint(text) { document.getElementById('galaxyHint').innerText = text; }
 
     class Particle {
-        constructor(x, y) {
-            this.x = Math.random() * canvas6.width; this.y = Math.random() * canvas6.height;
-            this.targetX = x; this.targetY = y;
-            this.size = Math.random() * 2 + 1; this.density = (Math.random() * 30) + 1;
+      constructor(x, y) {
+        this.x = Math.random() * canvas6.width; this.y = Math.random() * canvas6.height;
+        this.targetX = x; this.targetY = y;
+        this.size = Math.random() * 2 + 1; this.density = (Math.random() * 30) + 1;
+      }
+      draw() {
+        ctx6.fillStyle = 'white';
+        ctx6.beginPath(); ctx6.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx6.closePath(); ctx6.fill();
+      }
+      update() {
+        let dx = this.targetX - this.x; let dy = this.targetY - this.y;
+        this.x += dx * 0.08; this.y += dy * 0.08;
+        let mouseDx = mouse.x - this.x; let mouseDy = mouse.y - this.y;
+        let distance = Math.sqrt(mouseDx*mouseDx + mouseDy*mouseDy);
+        if (distance < mouse.radius) {
+          let forceDirectionX = mouseDx / distance; let forceDirectionY = mouseDy / distance;
+          let force = (mouse.radius - distance) / mouse.radius;
+          let directionX = forceDirectionX * force * this.density;
+          let directionY = forceDirectionY * force * this.density;
+          this.x -= directionX * 5; this.y -= directionY * 5;
         }
-        draw() {
-            ctx6.fillStyle = 'white';
-            ctx6.beginPath(); ctx6.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx6.closePath(); ctx6.fill();
-        }
-        update() {
-            let dx = this.targetX - this.x; let dy = this.targetY - this.y;
-            this.x += dx * 0.08; this.y += dy * 0.08;
-            let mouseDx = mouse.x - this.x; let mouseDy = mouse.y - this.y;
-            let distance = Math.sqrt(mouseDx*mouseDx + mouseDy*mouseDy);
-            if (distance < mouse.radius) {
-                let forceDirectionX = mouseDx / distance; let forceDirectionY = mouseDy / distance;
-                let force = (mouse.radius - distance) / mouse.radius;
-                let directionX = forceDirectionX * force * this.density; let directionY = forceDirectionY * force * this.density;
-                this.x -= directionX * 5; this.y -= directionY * 5;
-            }
-        }
+      }
     }
 
     function animateParticles() {
-        ctx6.clearRect(0, 0, canvas6.width, canvas6.height);
-        for (let i = 0; i < particles.length; i++) { particles[i].draw(); particles[i].update(); }
-        requestAnimationFrame(animateParticles);
+      ctx6.clearRect(0, 0, canvas6.width, canvas6.height);
+      for (let i = 0; i < particles.length; i++) { particles[i].draw(); particles[i].update(); }
+      requestAnimationFrame(animateParticles);
     }
 
     function initSphere() {
-        particles = [];
-        let radius = 150; let centerX = canvas6.width / 2; let centerY = canvas6.height / 2;
-        for (let i = 0; i < 2000; i++) {
-            let angle = Math.random() * Math.PI * 2; let r = Math.sqrt(Math.random()) * radius;
-            let x = centerX + r * Math.cos(angle); let y = centerY + r * Math.sin(angle);
-            particles.push(new Particle(x, y));
-        }
+      particles = [];
+      let radius = 150; let centerX = canvas6.width / 2; let centerY = canvas6.height / 2;
+      for (let i = 0; i < 2000; i++) {
+        let angle = Math.random() * Math.PI * 2; let r = Math.sqrt(Math.random()) * radius;
+        particles.push(new Particle(centerX + r * Math.cos(angle), centerY + r * Math.sin(angle)));
+      }
     }
 
     function initText(text) {
-        particles = [];
-        ctx6.clearRect(0,0, canvas6.width, canvas6.height);
-        ctx6.fillStyle = 'white';
-        let fontSize = Math.min(window.innerWidth / 15, 60); ctx6.font = `900 ${fontSize}px Montserrat`;
-        let lines = text.split('\n'); let lineHeight = fontSize * 1.2;
-        let startY = (canvas6.height - (lines.length * lineHeight)) / 2;
-        lines.forEach((line, index) => {
-            let textWidth = ctx6.measureText(line).width; let startX = (canvas6.width - textWidth) / 2;
-            ctx6.fillText(line, startX, startY + (index * lineHeight));
-        });
-        const textCoordinates = ctx6.getImageData(0, 0, canvas6.width, canvas6.height);
-        ctx6.clearRect(0,0, canvas6.width, canvas6.height);
-        for (let y = 0, y2 = textCoordinates.height; y < y2; y += 2) {
-            for (let x = 0, x2 = textCoordinates.width; x < x2; x += 2) {
-                if (textCoordinates.data[(y * 4 * textCoordinates.width) + (x * 4) + 3] > 128) {
-                    particles.push(new Particle(x, y));
-                }
-            }
+      particles = [];
+      ctx6.clearRect(0, 0, canvas6.width, canvas6.height);
+      ctx6.fillStyle = 'white';
+      let fontSize = Math.min(window.innerWidth / 15, 60);
+      ctx6.font = `900 ${fontSize}px Montserrat`;
+      let lines     = text.split('\n');
+      let lineHeight = fontSize * 1.2;
+      let startY    = (canvas6.height - (lines.length * lineHeight)) / 2;
+      lines.forEach((line, index) => {
+        let textWidth = ctx6.measureText(line).width;
+        let startX    = (canvas6.width - textWidth) / 2;
+        ctx6.fillText(line, startX, startY + (index * lineHeight));
+      });
+      const textCoordinates = ctx6.getImageData(0, 0, canvas6.width, canvas6.height);
+      ctx6.clearRect(0, 0, canvas6.width, canvas6.height);
+      for (let y = 0, y2 = textCoordinates.height; y < y2; y += 2) {
+        for (let x = 0, x2 = textCoordinates.width; x < x2; x += 2) {
+          if (textCoordinates.data[(y * 4 * textCoordinates.width) + (x * 4) + 3] > 128) {
+            particles.push(new Particle(x, y));
+          }
         }
+      }
     }
 
-    // --- SLIDE 7: CANDLE LOGIC ---
+    // ============================================================
+    // SLIDE 7: CANDLE
+    // ============================================================
     let blowCount = 0;
-    
+
     function tapCandle() {
-        if (blowCount >= 3) return;
-        blowCount++;
-        const flame = document.getElementById('flame');
-        const txt = document.getElementById('candleText');
-        txt.innerText = `Tap ${blowCount} kali! (Sisa ${3 - blowCount})`;
-        
-        flame.style.transform = `translateX(-50%) scale(${1 - (blowCount * 0.3)})`;
-        
-        if (blowCount === 3) {
-            flame.classList.add('off'); 
-            document.getElementById('smoke').classList.add('rise');
-            txt.innerText = "Yeyy!";
-            
-            setTimeout(() => {
-                document.getElementById('candleStage').style.opacity = '0';
-                setTimeout(() => {
-                    document.getElementById('candleStage').style.display = 'none';
-                    document.getElementById('letterContainer').classList.add('show');
-                    document.getElementById('confettiGlobal').style.display = 'block'; 
-                    confettiExplosion(); 
-                }, 500);
-            }, 1000);
-        }
+      if (blowCount >= 3) return;
+      blowCount++;
+
+      // UPGRADE: light up tap hearts
+      const heart = document.getElementById('th' + blowCount);
+      if (heart) heart.classList.add('lit');
+
+      const flame = document.getElementById('flame');
+      const txt   = document.getElementById('candleText');
+      txt.innerText = `Tap ${blowCount} kali! (Sisa ${3 - blowCount})`;
+      flame.style.transform = `translateX(-50%) scale(${1 - (blowCount * 0.3)})`;
+
+      if (blowCount === 3) {
+        flame.classList.add('off');
+        document.getElementById('smoke').classList.add('rise');
+        txt.innerText = "Yeyy! 🎉";
+        setTimeout(() => {
+          document.getElementById('candleStage').style.opacity = '0';
+          setTimeout(() => {
+            document.getElementById('candleStage').style.display = 'none';
+            document.getElementById('letterContainer').classList.add('show');
+            document.getElementById('confettiGlobal').style.display = 'block';
+            confettiExplosion();
+          }, 500);
+        }, 1000);
+      }
     }
 
+    // ============================================================
+    // Counter animation
+    // ============================================================
     function startCounterAnimation() {
-      const counterEl = document.getElementById('counterNumber'); const msgEl = document.getElementById('finalMessage'); counterEl.classList.add('reel-spin');
+      const counterEl = document.getElementById('counterNumber');
+      const msgEl     = document.getElementById('finalMessage');
+      counterEl.classList.add('reel-spin');
       let duration = 3000; let interval = 50; let steps = duration / interval; let currentStep = 0;
       const timer = setInterval(() => {
-        currentStep++; let randomNum = Math.floor(Math.random() * 900) + 100; counterEl.innerText = randomNum;
+        currentStep++;
+        counterEl.innerText = Math.floor(Math.random() * 900) + 100;
         if (currentStep >= steps) {
-          clearInterval(timer); counterEl.innerText = targetDays; counterEl.classList.remove('reel-spin');
-          let flashCount = 0; const flashInterval = setInterval(() => {
-            counterEl.style.color = (flashCount % 2 === 0) ? '#fff' : '#00ff00'; flashCount++;
-            if(flashCount > 5) { clearInterval(flashInterval); counterEl.style.color = '#00ff00'; msgEl.classList.add('show-msg'); }
+          clearInterval(timer);
+          counterEl.innerText = targetDays;
+          counterEl.classList.remove('reel-spin');
+          let flashCount = 0;
+          const flashInterval = setInterval(() => {
+            counterEl.style.color = (flashCount % 2 === 0) ? '#fff' : '#00ff00';
+            flashCount++;
+            if (flashCount > 5) { clearInterval(flashInterval); counterEl.style.color = '#00ff00'; msgEl.classList.add('show-msg'); }
           }, 100);
         }
       }, interval);
